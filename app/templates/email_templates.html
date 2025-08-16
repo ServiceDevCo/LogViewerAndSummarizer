@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Email Templates</h1>
+    <p><a href="{{ url_for('main.new_email_template') }}">Create New Template</a></p>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Subject</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for template in templates %}
+            <tr>
+                <td>{{ template.name }}</td>
+                <td>{{ template.subject }}</td>
+                <td>
+                    <a href="{{ url_for('main.edit_email_template', id=template.id) }}">Edit</a>
+                    <form action="{{ url_for('main.delete_email_template', id=template.id) }}" method="post" style="display:inline;">
+                        <input type="submit" value="Delete" onclick="return confirm('Are you sure?');">
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

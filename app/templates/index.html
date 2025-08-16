@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Dashboard</h1>
+
+    <h2>Daily Summary Chart</h2>
+    <div style="width: 75%;">
+        <canvas id="summaryChart"></canvas>
+    </div>
+
+    <h2>Recent Log Summaries</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Folder</th>
+                <th>Successes</th>
+                <th>Failures</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for summary in summaries %}
+            <tr>
+                <td>{{ summary.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ summary.folder.path }}</td>
+                <td>{{ summary.success_count }}</td>
+                <td>{{ summary.failure_count }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No log summaries found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+<script>
+  const ctx = document.getElementById('summaryChart');
+  const summaries = {{ summaries|tojson }};
+
+  // Aggregate data by folder path
+  const folders = {};
+  summaries.forEach(summary => {
+      const path = summary.folder.path;
+      if (!folders[path]) {
+          folders[path] = { successes: 0, failures: 0 };
+      }
+      folders[path].successes += summary.success_count;
+      folders[path].failures += summary.failure_count;
+  });
+
+  const labels = Object.keys(folders);
+  const successData = labels.map(label => folders[label].successes);
+  const failureData = labels.map(label => folders[label].failures);
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '# of Successes',
+        data: successData,
+        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        borderColor: 'rgba(75, 192, 192, 1)',
+        borderWidth: 1
+      }, {
+        label: '# of Failures',
+        data: failureData,
+        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+        borderColor: 'rgba(255, 99, 132, 1)',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+    <head>
+        {% if title %}
+        <title>{{ title }} - Log Viewer</title>
+        {% else %}
+        <title>Log Viewer</title>
+        {% endif %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+            .flash-cards { border: 1px solid #ffc107; background-color: #fff3cd; padding: 15px; margin-bottom: 20px; }
+            .flash-card.error { border-left: 5px solid #dc3545; padding: 10px; margin-bottom: 10px; background-color: #f8d7da; }
+        </style>
+    </head>
+    <body>
+        <div>
+            Log Viewer:
+            <a href="{{ url_for('main.index') }}">Home</a>
+            <a href="{{ url_for('main.folders') }}">Configure Folders</a>
+            <a href="{{ url_for('main.smtp_config') }}">SMTP Settings</a>
+            <a href="{{ url_for('main.email_templates') }}">Email Templates</a>
+        </div>
+        <hr>
+        {% if recent_failures %}
+        <div class="flash-cards">
+            <h3>Recent Failures!</h3>
+            {% for failure in recent_failures %}
+            <div class="flash-card error">
+                <p><strong>{{ failure.folder.path }}</strong> had {{ failure.failure_count }} failures on {{ failure.date.strftime('%Y-%m-%d') }}.</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul>
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </body>
+</html>

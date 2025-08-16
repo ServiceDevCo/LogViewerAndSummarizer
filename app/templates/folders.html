@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Configure Folders</h1>
+    <form action="" method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.path.label }}<br>
+            {{ form.path(size=64) }}<br>
+            {% for error in form.path.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </p>
+        <p>
+            {{ form.frequency.label }}<br>
+            {{ form.frequency(size=10) }}<br>
+            {% for error in form.frequency.errors %}
+            <span style="color: red;">[{{ error }}]</span>
+            {% endfor %}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+    <hr>
+    <h2>Configured Folders</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Path</th>
+                <th>Frequency (minutes)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for folder in folders %}
+            <tr>
+                <td>{{ folder.path }}</td>
+                <td>{{ folder.frequency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
